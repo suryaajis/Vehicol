@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { Golongan, Lencana } from '../../shared/aturan.ts';
 
 export class GalatApi extends Error {
@@ -36,6 +36,9 @@ export function segarkan(...awalan: string[]) {
   putaran++;
   kabari();
 }
+/** Mencoba ulang semuanya: saat sinyal hilang, biasanya lebih dari satu permintaan yang gagal. */
+const coba = () => segarkan();
+addEventListener('online', coba);
 /** Membuang semua data, dipakai saat berganti akun. */
 export function lupakan() { simpanan.clear(); putaran++; kabari(); }
 function buang() {
@@ -61,9 +64,8 @@ function ambil(url: string): Promise<void> {
 }
 
 export function useData<T>(url: string | null) {
-  const v = useSyncExternalStore(langganan, () => versi);
+  useSyncExternalStore(langganan, () => versi);
   const [galat, setGalat] = useState<GalatApi | null>(null);
-  const [ulang, setUlang] = useState(0);
   const ada = url ? simpanan.get(url) : undefined;
   const perlu = !!url && (!ada || ada.basi);
   useEffect(() => {
@@ -72,9 +74,8 @@ export function useData<T>(url: string | null) {
     setGalat(null);
     ambil(url).catch((e) => { if (!batal) setGalat(e); });
     return () => { batal = true; };
-  }, [url, perlu, ulang, putaran]);
-  const coba = useCallback(() => setUlang((n) => n + 1), []);
-  return { data: ada?.data as T | undefined, galat, coba, v };
+  }, [url, perlu, putaran]);
+  return { data: ada?.data as T | undefined, galat, coba };
 }
 
 export interface Saya {

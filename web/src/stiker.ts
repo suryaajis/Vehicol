@@ -2,14 +2,16 @@ import type { ImageSegmenter } from '@mediapipe/tasks-vision';
 
 /** Kelas DeepLab yang bukan bagian kendaraan: latar, hewan, orang, dan perabot. */
 const BUKAN = new Set([0, 3, 5, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20]);
+/** Nomor versi di alamat membuat simpanan browser ikut berganti saat pustakanya diperbarui. */
+const alamat = (n: string) => `/vision/${n}?v=${__VERSI_VISION__}`;
 let mesin: Promise<ImageSegmenter> | null = null;
 
 export function siapkanStiker() {
   mesin ??= (async () => {
     const { ImageSegmenter } = await import('@mediapipe/tasks-vision');
     return ImageSegmenter.createFromOptions(
-      { wasmLoaderPath: '/vision/vision_wasm_internal.js', wasmBinaryPath: '/vision/vision_wasm_internal.wasm' },
-      { baseOptions: { modelAssetPath: '/vision/deeplab_v3.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false });
+      { wasmLoaderPath: alamat('vision_wasm_internal.js'), wasmBinaryPath: alamat('vision_wasm_internal.wasm') },
+      { baseOptions: { modelAssetPath: alamat('deeplab_v3.tflite'), delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false });
   })();
   mesin.catch(() => { mesin = null; });
   return mesin;

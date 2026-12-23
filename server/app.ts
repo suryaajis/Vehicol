@@ -26,7 +26,8 @@ const HARI = 86400;
 
 export async function buatAplikasi(opsi: { pengenal?: Pengenal; log?: boolean } = {}) {
   const pengenal = opsi.pengenal ?? pengenalBawaan;
-  const app = Fastify({ logger: opsi.log ? { level: 'info', redact: ['req.headers.cookie', 'req.headers.authorization'] } : false, trustProxy: konfigurasi.proxy, bodyLimit: 1_500_000 });
+  // Log tidak memuat parameter alamat (berisi lokasi) maupun alamat IP.
+  const app = Fastify({ logger: opsi.log ? { level: 'info', serializers: { req: (q: any) => ({ method: q.method, url: q.url?.split('?')[0] }) } } : false, trustProxy: konfigurasi.proxy, bodyLimit: 1_500_000 });
 
   const hostPeta = [new URL(konfigurasi.gayaPeta).origin, ...konfigurasi.hostPeta];
   await app.register(helmet, {
@@ -39,11 +40,13 @@ export async function buatAplikasi(opsi: { pengenal?: Pengenal; log?: boolean } 
       },
     },
     crossOriginEmbedderPolicy: false,
+    strictTransportSecurity: { includeSubDomains: false },
   });
   app.addHook('onSend', async (_q, r) => { r.header('permissions-policy', 'camera=(self), geolocation=(self), microphone=()'); });
   await app.register(cookie);
   await app.register(multipart, { limits: { fileSize: 8_000_000, files: 1, fields: 0 } });
-  await app.register(rateLimit, { max: 600, timeWindow: '1 minute', allowList: (q) => !q.url.startsWith('/api/') });
+  // Longgar per IP karena operator seluler menaruh banyak pelanggan di balik satu alamat. Aksi mahal dibatasi per pemain.
+  await app.register(rateLimit, { max: 1500, timeWindow: '1 minute', allowList: (q) => !q.url.startsWith('/api/') });
 
   app.setErrorHandler((err: any, _q, r) => {
     if (err instanceof Galat) return r.status(err.status).send({ kode: err.kode, pesan: err.message });
@@ -81,7 +84,7 @@ export async function buatAplikasi(opsi: { pengenal?: Pengenal; log?: boolean } 
   app.get('/api/konfigurasi', async () => ({ pengenal: konfigurasi.pengenal, gayaPeta: konfigurasi.gayaPeta, kontak: konfigurasi.kontak }));
 
   // ---------- Akun ----------
-  app.post('/api/mulai', { config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (q, r) => {
+  app.post('/api/mulai', { config: { rateLimit: { max: 60, timeWindow: '1 hour' } } }, async (q, r) => {
     const b = z.object({ nama: Nama, dewasa: z.literal(true, 'Uji coba ini untuk usia 18 tahun ke atas.') }).parse(q.body);
     if (!namaBoleh(b.nama)) throw new Galat(422, 'nama_ditolak', 'Nama itu tidak bisa dipakai.');
     for (let i = 0; ; i++) {

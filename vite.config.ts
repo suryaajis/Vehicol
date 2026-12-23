@@ -18,8 +18,11 @@ const padatkan = (): Plugin => ({
   },
 });
 
+const versiVision: string = JSON.parse(await readFile('node_modules/@mediapipe/tasks-vision/package.json', 'utf8')).version;
+
 export default defineConfig({
   root: 'web',
+  define: { __VERSI_VISION__: JSON.stringify(versiVision) },
   plugins: [react(), padatkan()],
   build: { outDir: '../dist', emptyOutDir: true, assetsDir: 'aset', chunkSizeWarningLimit: 1200 },
   server: { proxy: { '/api': 'http://localhost:3000' } },
