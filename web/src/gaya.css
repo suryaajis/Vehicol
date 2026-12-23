@@ -188,7 +188,7 @@ section { display: grid; gap: 12px; }
 
 .beranda { position: fixed; inset: 0 0 calc(var(--tab) + var(--aman)); }
 .peta-layar, .peta { position: absolute; inset: 0; background: #dfe9df; }
-.peta.maplibregl-map { position: absolute; font: inherit; } .maplibregl-ctrl-attrib { color: #13211f; }
+.peta.maplibregl-map { position: absolute; font: inherit; } .peta .maplibregl-ctrl-bottom-left { bottom: 26px; } .peta .maplibregl-ctrl-attrib { padding: 1px 8px; background: rgb(255 255 255 / .75); font-size: 11px; line-height: 1.5; } .peta .maplibregl-ctrl-attrib, .peta .maplibregl-ctrl-attrib a { color: #13211f; }
 .beranda-atas { position: absolute; z-index: 5; inset: calc(12px + env(safe-area-inset-top, 0px)) 12px auto; display: flex; align-items: center; gap: 8px; pointer-events: none; } .beranda-atas > * { pointer-events: auto; }
 .keping { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 20px; background: var(--aspal); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; } .keping .ikon { width: 20px; height: 20px; } .keping.tekan { min-height: 48px; margin-left: auto; border-radius: 24px; padding: 0 16px; background: var(--toska-tua); }
 .keping-profil { position: relative; display: grid; place-items: center; width: 60px; height: 60px; padding: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--aspal); } .keping-profil b { position: absolute; bottom: -8px; min-width: 26px; padding: 0 6px; border-radius: 10px; background: var(--aspal); color: #fff; font-size: 14px; text-align: center; }

@@ -36,9 +36,23 @@ Kalau proxy hosting memakai alamat publik, isi `PROXY_TEPERCAYA` dengan rentang 
 
 ## Setelah menyala
 
-1. Buka `https://domainmu/api/konfigurasi`. `pengenal` harus berisi `claude`.
+1. Periksa kunci dan model dengan satu panggilan sungguhan. Biayanya beberapa sen dolar:
+
+```sh
+docker compose exec app node server/cek-ai.ts
+```
+
+   Di hosting kontainer, jalankan `node server/cek-ai.ts` dari terminal layanannya. Hasilnya harus diawali "Berhasil". Kalau gagal, alasannya tertulis di layar.
 2. Buka domainnya di ponsel, scan satu kendaraan sungguhan, dan periksa apakah pelatnya tertutup di kartu.
 3. Pasang ke layar utama lewat menu browser.
+
+4. Sebelum mengundang banyak pemain, ukur akurasinya dengan foto jalanan milikmu. Beri nama berkas sesuai id katalog, misalnya `honda-beat__01.jpg`, lalu jalankan di komputermu:
+
+```sh
+ANTHROPIC_API_KEY=... node alat/uji-pengenal.ts folder-foto
+```
+
+   Laporannya memuat jumlah benar, waktu, dan biaya. Foto yang sudah disensor ada di `folder-foto/hasil`. Periksa satu per satu apakah semua wajah dan pelat tertutup.
 
 ## Biaya AI
 

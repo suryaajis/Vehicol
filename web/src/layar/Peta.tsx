@@ -1,4 +1,4 @@
-import { Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
+import { AttributionControl, Map as MapLibre, Marker, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import urlPekerja from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useRef, useState } from 'react';
@@ -16,6 +16,19 @@ const POLOS: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'lat
 const JAKARTA = { lat: -6.2, lng: 106.82 };
 let pandanganTerakhir: { center: [number, number]; zoom: number } | null = null;
 
+/** Memberi warna game pada gaya peta bawaan yang abu-abu. Gaya lain dibiarkan kalau lapisannya berbeda. */
+function warnai(m: MapLibre) {
+  for (const l of m.getStyle().layers) {
+    const isi = 'source-layer' in l ? l['source-layer'] : '';
+    if (l.type === 'background') m.setPaintProperty(l.id, 'background-color', '#eaf0e4');
+    else if (l.type === 'fill' && isi === 'water') m.setPaintProperty(l.id, 'fill-color', '#a5d6d6');
+    else if (l.type === 'line' && isi === 'waterway') m.setPaintProperty(l.id, 'line-color', '#a5d6d6');
+    else if (l.type === 'fill' && (isi === 'park' || isi === 'landcover')) m.setPaintProperty(l.id, 'fill-color', '#c5dfb4');
+    else if (l.type === 'fill' && isi === 'building') m.setPaintProperty(l.id, 'fill-color', '#dcdfd2');
+    else if (l.type === 'fill' && isi === 'landuse') m.setPaintProperty(l.id, 'fill-color', '#e3e9da');
+  }
+}
+
 export default function Peta({ konfig }: { konfig: Konfigurasi }) {
   const tempat = useRef<HTMLDivElement>(null), peta = useRef<MapLibre | null>(null), aku = useRef<Marker | null>(null), penanda = useRef<Marker[]>([]);
   const { titik, status } = useLokasi();
@@ -30,12 +43,14 @@ export default function Peta({ konfig }: { konfig: Konfigurasi }) {
 
   useEffect(() => {
     const m = new MapLibre({
-      container: tempat.current!, style: konfig.gayaPeta, attributionControl: { compact: true },
+      container: tempat.current!, style: konfig.gayaPeta, attributionControl: false,
       center: pandanganTerakhir?.center ?? [pusat.lng, pusat.lat], zoom: pandanganTerakhir?.zoom ?? (titik ? 14.5 : 10), maxZoom: 17, dragRotate: false, pitchWithRotate: false,
     });
     peta.current = m;
+    m.addControl(new AttributionControl({ compact: false }), 'bottom-left');
     m.on('error', (e) => { if (!m.isStyleLoaded() && !m.getStyle()?.layers?.length) { setTanpaUbin(true); m.setStyle(POLOS); } console.warn(e.error?.message); });
     m.on('style.load', () => {
+      warnai(m);
       m.addSource('temuan', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       m.addLayer({ id: 'temuan', type: 'circle', source: 'temuan', paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 9], 'circle-stroke-width': 2.5, 'circle-stroke-color': '#fff',

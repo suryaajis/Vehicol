@@ -40,6 +40,8 @@ Panduan lengkap, termasuk hosting tanpa server sendiri, cadangan, dan moderasi: 
 | `npm run cek` | Periksa tipe |
 | `npm test` | Tes aturan dan API. Buat dulu databasenya: `docker exec vehicol-db createdb -U vehicol vehicol_uji`. Isinya dihapus setiap kali |
 | `npm run build` lalu `npm run e2e` | Main penuh di Chromium: scan, stiker, teman, tukar. Butuh `playwright` dan database `vehicol_uji` |
+| `npm run cek-ai` | Satu panggilan sungguhan untuk memeriksa kunci API dan model |
+| `node alat/uji-pengenal.ts folder` | Mengukur akurasi, waktu, dan biaya dengan fotomu sendiri |
 | `npm start` | Server produksi, setelah `npm run build` |
 
 ## Isi repo

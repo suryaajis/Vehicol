@@ -133,6 +133,10 @@ ${KATALOG.map((k) => `${k.id} = ${namaModel(k)}, ${k.golongan}`).join('\n')}`;
 
 let klien: Anthropic | undefined;
 
+function bacaJawaban(teks: string): Jawaban | null {
+  try { return Jawaban.parse(JSON.parse(teks)); } catch { return null; }
+}
+
 /** `masuk` adalah jumlah semua token masukan, termasuk yang dibaca dari dan ditulis ke cache. */
 export interface Pemakaian { masuk: number; keluar: number; cacheBaca?: number; cacheTulis?: number }
 
@@ -140,7 +144,7 @@ async function denganClaude(jpeg: Buffer, lebar: number, tinggi: number): Promis
   klien ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
   let r;
   try {
-    r = await klien.beta.messages.parse({
+    r = await klien.beta.messages.create({
       model: konfigurasi.modelAi,
       max_tokens: 6000,
       // Haiku tidak punya model cadangan di sisi server.
@@ -160,17 +164,19 @@ async function denganClaude(jpeg: Buffer, lebar: number, tinggi: number): Promis
       console.error('Kunci ANTHROPIC_API_KEY ditolak:', e.message);
     else if (e instanceof Anthropic.BadRequestError) console.error('Permintaan pengenalan salah:', e.message);
     else if (e instanceof Anthropic.APIError) console.warn('Layanan pengenalan bermasalah:', e.status, e.message);
-    else {
-      console.warn('Jawaban pengenalan tidak terbaca:', e instanceof Error ? e.message : e);
-      throw new GagalKenal('rusak', 'jawaban tidak terbaca');
-    }
+    else throw e;
     throw new GagalKenal('sibuk', 'layanan pengenalan tidak menjawab');
   }
   if (r.stop_reason === 'refusal') throw new GagalKenal('ditolak', 'foto ditolak');
-  if (r.stop_reason !== 'end_turn' || !r.parsed_output) throw new GagalKenal('rusak', `berhenti: ${r.stop_reason}`);
+  // Alasan berhenti diperiksa dulu: jawaban yang ditolak atau terpotong bukan JSON yang utuh.
+  const jawaban = r.stop_reason === 'end_turn' ? bacaJawaban(r.content.map((b) => (b.type === 'text' ? b.text : '')).join('')) : null;
+  if (!jawaban) {
+    console.warn('Jawaban pengenalan tidak terpakai, berhenti karena', r.stop_reason);
+    throw new GagalKenal('rusak', `berhenti: ${r.stop_reason}`);
+  }
   const u = r.usage;
   return {
-    hasil: rapikan(r.parsed_output, lebar, tinggi),
+    hasil: rapikan(jawaban, lebar, tinggi),
     pakai: { masuk: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), keluar: u.output_tokens, cacheBaca: u.cache_read_input_tokens ?? 0, cacheTulis: u.cache_creation_input_tokens ?? 0 },
   };
 }

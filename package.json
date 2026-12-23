@@ -12,6 +12,7 @@
     "start": "node server/index.ts",
     "migrasi": "node server/migrasi.ts",
     "cek": "tsc --noEmit",
+    "cek-ai": "node server/cek-ai.ts",
     "test": "node --test --test-concurrency=1 \"tes/*.test.ts\"",
     "e2e": "node tes/e2e/alur.ts"
   },
