@@ -133,7 +133,8 @@ ${KATALOG.map((k) => `${k.id} = ${namaModel(k)}, ${k.golongan}`).join('\n')}`;
 
 let klien: Anthropic | undefined;
 
-export interface Pemakaian { masuk: number; keluar: number }
+/** `masuk` adalah jumlah semua token masukan, termasuk yang dibaca dari dan ditulis ke cache. */
+export interface Pemakaian { masuk: number; keluar: number; cacheBaca?: number; cacheTulis?: number }
 
 async function denganClaude(jpeg: Buffer, lebar: number, tinggi: number): Promise<{ hasil: HasilKenal; pakai: Pemakaian }> {
   klien ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
@@ -170,7 +171,7 @@ async function denganClaude(jpeg: Buffer, lebar: number, tinggi: number): Promis
   const u = r.usage;
   return {
     hasil: rapikan(r.parsed_output, lebar, tinggi),
-    pakai: { masuk: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), keluar: u.output_tokens },
+    pakai: { masuk: u.input_tokens + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0), keluar: u.output_tokens, cacheBaca: u.cache_read_input_tokens ?? 0, cacheTulis: u.cache_creation_input_tokens ?? 0 },
   };
 }
 
