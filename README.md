@@ -1,23 +1,57 @@
 # Vehicol
 
-Game koleksi kendaraan berbasis lokasi. Pemain berjalan di dunia nyata, bertemu kendaraan khas Indonesia di peta, lalu mengajaknya masuk garasi. Mulai dari Indonesia, lalu Asia Tenggara, lalu dunia.
+Game koleksi kendaraan Indonesia. Foto kendaraan yang kamu temui di jalan, game mengenali mereknya, memotongnya jadi stiker, dan menyimpannya sebagai kartu. Katalog awal berisi 295 kendaraan, dari Avanza dan BeAT sampai angkot, bajaj, bemo, dan bus telolet.
 
-Status: **perencanaan**. Belum ada kode game.
+Aplikasi web yang bisa dipasang di layar utama ponsel (PWA). Satu server Node dan satu Postgres.
 
-| Dokumen | Isi |
+## Coba di komputer
+
+Butuh Node 22.18 ke atas dan Docker, atau Postgres 14 ke atas milikmu sendiri lewat `DATABASE_URL`.
+
+```sh
+docker run -d --name vehicol-db -p 5432:5432 -e POSTGRES_USER=vehicol -e POSTGRES_PASSWORD=vehicol postgres:16-alpine
+npm install
+npm run dev    # buka http://localhost:5173
+```
+
+Tanpa kunci API, `npm run dev` memakai **mode demo**: tebakannya acak dan selalu ditandai di layar. Untuk pengenalan sungguhan:
+
+```sh
+ANTHROPIC_API_KEY=... npm run dev
+```
+
+atau masuk lewat `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart` lalu jalankan `PENGENAL=claude npm run dev`.
+
+Kamera di ponsel hanya jalan lewat HTTPS, jadi uji di ponsel paling mudah setelah deploy.
+
+## Deploy
+
+```sh
+cp .env.example .env    # isi domain, sandi database, dan kunci API
+docker compose up -d --build
+```
+
+Panduan lengkap, termasuk hosting tanpa server sendiri, cadangan, dan moderasi: [docs/06-deploy.md](docs/06-deploy.md).
+
+## Perintah
+
+| Perintah | Guna |
 |---|---|
-| [01 Konsep game](docs/01-konsep-game.md) | Cara main, kelangkaan, ekonomi, katalog awal, keselamatan |
-| [02 Arsitektur](docs/02-arsitektur.md) | Teknologi, desain sistem, basis data, API, anti-curang, biaya |
-| [03 UI dan UX](docs/03-ui-ux.md) | Alur, layar, gaya visual, aksesibilitas |
-| [04 Tahapan](docs/04-tahapan.md) | Fase kerja, syarat lulus tiap fase, daftar tugas pertama |
-| [05 Riset](docs/05-riset.md) | Temuan, sumber, dan hal yang belum terverifikasi |
-| [Prototipe layar](docs/prototipe/index.html) | Contoh layar yang bisa dimainkan, buka di browser |
-| [Simulasi](docs/simulasi/spawn.mjs) | Uji kepadatan kendaraan dan laju koleksi (`npm install && npm start`) |
+| `npm run cek` | Periksa tipe |
+| `npm test` | Tes aturan dan API. Buat dulu databasenya: `docker exec vehicol-db createdb -U vehicol vehicol_uji`. Isinya dihapus setiap kali |
+| `npm run build` lalu `npm run e2e` | Main penuh di Chromium: scan, stiker, teman, tukar. Butuh `playwright` dan database `vehicol_uji` |
+| `npm start` | Server produksi, setelah `npm run build` |
 
-## Keputusan yang menunggu pemilik produk
+## Isi repo
 
-| # | Pertanyaan | Usulan | Alasan singkat |
-|---|---|---|---|
-| 1 | Pakai nama merek asli atau desain orisinal? | Orisinal untuk rilis awal | Tidak perlu lisensi pabrikan, dan karakternya jadi milik sendiri |
-| 2 | Teknologi web atau Unity? | Web (TypeScript) dibungkus Capacitor, dengan uji performa di Fase 0 | Iterasi cepat; server tetap terpakai kalau nanti pindah ke Unity |
-| 3 | Siapa yang boleh ikut uji coba? | 18 tahun ke atas dulu | Aturan data lokasi anak ketat; izin orang tua dibangun belakangan |
+| Folder | Isi |
+|---|---|
+| `shared/` | Aturan main dan katalog, dipakai server dan web |
+| `server/` | API, pengenalan, gambar, migrasi database |
+| `web/` | Klien React |
+| `tes/` | Tes aturan, API, dan alur penuh |
+| `docs/` | [Konsep](docs/01-konsep-game.md), [arsitektur](docs/02-arsitektur.md), [UI dan UX](docs/03-ui-ux.md), [tahapan](docs/04-tahapan.md), [riset](docs/05-riset.md), [deploy](docs/06-deploy.md) |
+
+## Kredit
+
+Model pemotong stiker: DeepLab v3 dan MediaPipe, Google, Apache 2.0. Peta: OpenFreeMap, data © kontributor OpenStreetMap. Huruf: Barlow, SIL OFL 1.1. Nama merek hanya dipakai untuk menyebut kendaraan, tanpa afiliasi dengan pabrikan mana pun.

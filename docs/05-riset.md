@@ -19,6 +19,24 @@ Dikumpulkan 23 Desember 2026.
 | Android 79-90% pengguna, tergantung cara ukur | Sedang | [StatCounter](https://gs.statcounter.com/os-market-share/mobile/indonesia), Allcorrect |
 | Retensi median 2025: D1 22%, D7 di bawah 4%, D30 di bawah 1% | Kuat | [Laporan 2026 (PDF)](https://investgame.net/wp-content/uploads/2026/01/2026-01-20-Mobile_retention_benchmarks_2026.pdf), [ringkasan GameAnalytics](https://gamedevreports.substack.com/p/gameanalytics-mobile-and-pc-game) |
 
+## Bedah fitur Blindspot dan CarDex
+
+Disusun dari halaman toko, situs resmi, dan ulasan yang terbaca lewat pencarian. Tidak ada aplikasi yang dibongkar, dan tidak ada kode, gambar, atau data mereka yang dipakai.
+
+| Fitur | Aplikasi | Keyakinan |
+|---|---|---|
+| Hanya foto langsung dari kamera, tanpa galeri | Blindspot | Sedang |
+| Kendaraan dipotong jadi stiker di Garasi | Blindspot | Sedang |
+| Lima tingkat dari Common sampai Legendary, spesifikasi, taksiran nilai, dan total nilai garasi | Blindspot | Sedang |
+| Klasemen bulanan yang ditutup dengan podium, plus klasemen sekitar | Blindspot | Sedang |
+| Batas scan harian dan langganan VIP | Blindspot | Sedang |
+| Kartu berisi merek, model, tahun, kelangkaan, tenaga, nilai, asal, dan catatan | CarDex | Sedang |
+| Dex, daftar incaran, quest, dan persaingan dengan teman | CarDex | Sedang |
+| Keluhan: 3 scan gratis per hari, harga langganan, dan salah kenal | CarDex | Sedang |
+| Wilayah kekuasaan, klub, tukar kartu, atau adu kartu | Keduanya | Tidak terkonfirmasi |
+
+Sumber: [Blindspot di App Store](https://apps.apple.com/us/app/blindspot-waink-car-spotting/id6789834293), [di Google Play](https://play.google.com/store/apps/details?id=app.blindspot), [situs Blindspot](https://getblindspotapp.com/), [CarDex di App Store](https://apps.apple.com/us/app/cardex-scan-collect-cars/id6775677639), [di Google Play](https://play.google.com/store/apps/details?id=com.talkup.cardex).
+
 ## Pemain dan jalanan Indonesia
 
 | Temuan | Keyakinan | Sumber |
