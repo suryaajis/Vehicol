@@ -1,0 +1,27 @@
+# Satu perintah untuk server sendiri: docker compose up -d --build
+# Butuh berkas .env (salin dari .env.example). Caddy mengurus HTTPS secara otomatis.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://vehicol:${SANDI_DB:?isi SANDI_DB di .env}@db:5432/vehicol
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vehicol
+      POSTGRES_PASSWORD: ${SANDI_DB:?isi SANDI_DB di .env}
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U vehicol"], interval: 5s, retries: 12 }
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${ALAMAT_WEB:?isi ALAMAT_WEB di .env} --to app:3000
+    ports: ["80:80", "443:443"]
+    volumes: [sertifikat:/data]
+    depends_on: [app]
+volumes: { data: {}, sertifikat: {} }

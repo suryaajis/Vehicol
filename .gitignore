@@ -1,1 +1,5 @@
 node_modules/
+dist/
+.env
+web/public/vision/vision_wasm_internal.*
+tes/e2e/hasil/

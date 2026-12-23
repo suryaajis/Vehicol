@@ -1,0 +1,37 @@
+name: Uji
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: vehicol, POSTGRES_PASSWORD: vehicol, POSTGRES_DB: vehicol_uji }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U vehicol" --health-interval 5s --health-retries 12
+    env:
+      DATABASE_URL_UJI: postgres://vehicol:vehicol@localhost:5432/vehicol_uji
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run cek
+      - run: npm test
+      - run: npm run build
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: tangkapan-layar, path: tes/e2e/hasil }
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vehicol .

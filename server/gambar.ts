@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 
 sharp.cache(false);
 const BATAS_PIKSEL = 40_000_000;
@@ -82,7 +82,7 @@ export async function buatStiker(foto: Buffer, topeng: Buffer): Promise<Buffer |
 }
 
 /** Satu nilai abu-abu per piksel, berapa pun saluran yang dikeluarkan sharp. */
-async function saluran(s: sharp.Sharp): Promise<Buffer> {
+async function saluran(s: Sharp): Promise<Buffer> {
   const { data, info } = await s.raw().toBuffer({ resolveWithObject: true });
   if (info.channels === 1) return data;
   const r = Buffer.alloc(info.width * info.height);
