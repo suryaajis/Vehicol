@@ -1,0 +1,7 @@
+{
+  "name": "vehicol-simulasi",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node spawn.mjs" },
+  "dependencies": { "h3-js": "4.1.0" }
+}
