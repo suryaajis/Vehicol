@@ -114,4 +114,4 @@ Yang harus sudah siap sejak Fase 1 supaya ini murah: teks terpisah dari kode, da
 
 ## Langkah berikutnya
 
-Mulai Fase 0 dari tugas pertama: peta dengan 12 model, bisa dibuka lewat tautan di ponselmu. Itu menjawab risiko teknis terbesar dan sekaligus menentukan keputusan nomor 2 di [README](../README.md).
+Mulai Fase 0 dari tugas pertama: peta dengan 12 model, bisa dibuka lewat tautan di ponselmu. Itu menjawab risiko teknis terbesar dan sekaligus menentukan keputusan nomor 2 di [README](../../README.md).

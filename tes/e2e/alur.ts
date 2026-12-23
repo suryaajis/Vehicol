@@ -2,6 +2,7 @@
  * Menjalankan aplikasi hasil build di Chromium ukuran ponsel, dari daftar sampai tukar kartu.
  * Butuh: npm run build, Postgres kosong di DATABASE_URL_UJI, dan paket playwright.
  * FOTO_UJI=/jalur/foto.jpg memakai foto sungguhan sebagai isi kamera, supaya pemotongan stiker ikut teruji.
+ * PETA_ASLI=1 memuat peta dari internet, bukan tiruan.
  */
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -33,7 +34,7 @@ const galat: string[] = [];
 async function pemain(nama: string, opsi: object = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', permissions: ['camera', 'geolocation'], geolocation: { latitude: -6.2003, longitude: 106.8171, accuracy: 12 }, serviceWorkers: 'block', ...opsi });
   // Peta diganti gaya kecil supaya tes tidak bergantung pada jaringan luar.
-  await ctx.route(/openfreemap/, (r: any) => r.fulfill({ json: { version: 8, sources: {}, layers: [{ id: 'l', type: 'background', paint: { 'background-color': '#dde8dd' } }] } }));
+  if (!process.env.PETA_ASLI) await ctx.route(/openfreemap/, (r: any) => r.fulfill({ json: { version: 8, sources: {}, layers: [{ id: 'l', type: 'background', paint: { 'background-color': '#dde8dd' } }] } }));
   const h = await ctx.newPage();
   h.on('console', (m: any) => { if (m.type() === 'error') galat.push(`${nama}: ${m.text()} ${m.location().url}`); });
   h.on('pageerror', (e: Error) => galat.push(`${nama}: ${e.message}`));
@@ -54,6 +55,7 @@ try {
   await h.getByRole('button', { name: 'Nyalakan lokasi' }).click();
   await h.locator('.aku').waitFor();
   assert.ok(await h.evaluate(() => document.querySelector('.maplibregl-canvas')!.clientHeight > innerHeight * 0.8), 'peta harus memenuhi layar');
+  if (process.env.PETA_ASLI) { await h.waitForLoadState('networkidle'); await h.waitForTimeout(2000); assert.equal(await h.locator('.peta-info').count(), 0, 'peta asli gagal dimuat'); }
   await a.potret('peta-awal');
 
   await kamera(h);
